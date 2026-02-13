@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Plano Mensal - JC Prime</title>
+    <style>
+        :root {
+            --bg-color: #0f0f0f; /* Fundo Preto G30 */
+            --card-bg: #1a1a1a; /* Cinza escuro para cards */
+            --text-primary: #ffffff; /* Texto branco */
+            --text-secondary: #9ca3af; /* Texto cinza claro */
+            --accent-primary: #ff6600; /* Laranja G30 Vibrante */
+            --accent-secondary: #fb923c; /* Laranja mais claro */
+            --accent-red: #ef4444;
+            --accent-green: #22c55e;
+            --border-color: #333333;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            margin-bottom: 24px;
+            border-bottom: 2px solid var(--accent-primary); /* Linha laranja */
+            padding-bottom: 16px;
+        }
+
+        h1 {
+            font-size: 22px;
+            margin: 0 0 8px 0;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .meta-info {
+            font-size: 14px;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Stats Row */
+        .stats-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 12px;
+            border-radius: 8px;
+            flex: 1;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-value {
+            display: block;
+            font-weight: bold;
+            font-size: 18px;
+            color: var(--accent-primary); /* Valor em Laranja */
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Task Cards */
+        .section-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent-primary); /* Títulos em Laranja */
+            margin-bottom: 12px;
+            margin-top: 30px;
+            font-weight: bold;
+            border-left: 3px solid var(--accent-primary);
+            padding-left: 10px;
+        }
+
+        .task-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid transparent;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .task-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(255, 102, 0, 0.1); /* Glow laranja suave */
+            border-color: var(--accent-primary);
+        }
+
+        /* Bordas Coloridas por Prioridade/Tipo */
+        .border-urgent { border-left-color: var(--accent-red); }
+        .border-sales { border-left-color: var(--accent-primary); } /* Laranja */
+        .border-marketing { border-left-color: var(--accent-secondary); } /* Laranja claro */
+        .border-admin { border-left-color: #ffffff; } /* Branco para admin */
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .task-title {
+            font-weight: 700;
+            font-size: 16px;
+            margin: 0;
+            color: var(--text-primary);
+        }
+
+        .owner-badge {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background-color: #333;
+            color: var(--accent-primary);
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 1px solid var(--accent-primary);
+        }
+
+        .task-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        /* Checkbox customizado Dark Mode */
+        .check-container {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        .check-container input {
+            display: none;
+        }
+
+        .checkmark {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #444;
+            background-color: #222;
+            border-radius: 4px;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .check-container:hover .checkmark {
+            border-color: var(--accent-primary);
+        }
+
+        .check-container input:checked + .checkmark {
+            background-color: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .check-container input:checked + .checkmark::after {
+            content: '✓';
+            color: black; /* Check preto no fundo laranja para contraste */
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .check-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .check-container input:checked ~ .check-label {
+            text-decoration: line-through;
+            color: #555;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Plano Mensal JC Prime</h1>
+            <div class="meta-info">
+                <span>Status: Em andamento</span>
+                <span>Fev/2024</span>
+            </div>
+        </header>
+
+        <!-- Stats Rápidos -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <span class="stat-value">30</span>
+                <span class="stat-label">Meta Vendas/Mês</span>
+            </div>
+            <!-- Meta de Conversão removida -->
+            <div class="stat-card">
+                <span class="stat-value">2x</span>
+                <span class="stat-label">Ligações/Semana</span>
+            </div>
+        </div>
+
+        <!-- Seção: Prioridade Alta -->
+        <div class="section-title">Prioridade Crítica</div>
+
+        <div class="task-card border-urgent">
+            <div class="task-header">
+                <h3 class="task-title">Decisão sobre Feirão</h3>
+                <span class="owner-badge">JC</span>
+            </div>
+            <p class="task-desc">Definir participação no evento com treinamento de live e pré-vendas (Guga e Misael).</p>
+            <label class="check-container">
+                <input type="checkbox">
+                <div class="checkmark"></div>
+                <div class="check-label">Decidir até Segunda-feira</div>
+            </label>
+        </div>
+
+        <!-- Seção: Processo Comercial -->
+        <div class="section-title">Processo Comercial & Equipe</div>
+
+        <div class="task-card border-sales">
+            <div class="task-header">
+                <h3 class="task-title">Bloco de Ligações</h3>
+                <span class="owner-badge">JC / Equipe</span>
+            </div>
+            <p class="task-desc">
+                Implementar rotina fixa de ligações para recuperar leads de Dezembro e Janeiro que não fecharam.
+                <br><br>
+                <a href="https://giovanag30.github.io/blocodeliga-o/" target="_blank" style="color: var(--accent-primary); text-decoration: none; font-weight: bold;">Acessar Dashboard de Ligações ↗</a>
+            </p>
+            <label class="check-container">
+                <input type="checkbox">
+                <div class="checkmark"></div>
+                <div class="check-label">Executar min. 2x por semana</div>
+            </label>
+        </div>
+
+        <div class="task-card border-sales">
+            <div class="task-header">
+                <h3 class="task-title">Reunião Pós-Carnaval</h3>
+                <span class="owner-badge">Todos</span>
+            </div>
+            <p class="task-desc">
+                Alinhar gargalos operacionais, maturidade de vendas e reforçar método MAPA.
+                <br><br>
+                <strong style="color: var(--accent-primary);">📅 19/02 às 15hrs</strong>
+            </p>
+            <label class="check-container">
+                <input type="checkbox">
+                <div class="checkmark"></div>
+                <div class="check-label">Agendar reunião</div>
+            </label>
+        </div>
+
+        <div class="task-card border-sales">
+            <div class="task-header">
+                <h3 class="task-title">Política de Incentivo (Prova Social)</h3>
+                <span class="owner-badge">JC</span>
+            </div>
+            
+            <div style="margin-bottom: 12px;">
+                <strong style="color: var(--accent-primary); display:block; margin-bottom:4px; font-size: 14px;">👨‍💼 Para o Vendedor:</strong>
+                <ul style="margin: 0; padding-left: 20px; color: var(--text-secondary); font-size: 13px;">
+                    <li><strong>R$ 50,00</strong> por vídeo gravado/autorizado</li>
+                    <li>Bônus Extra ou Prêmio para o <strong>Top 3</strong> do mês</li>
+                </ul>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <strong style="color: var(--accent-primary); display:block; margin-bottom:4px; font-size: 14px;">🎁 Para o Cliente (Brinde Instantâneo):</strong>
+                <ul style="margin: 0; padding-left: 20px; color: var(--text-secondary); font-size: 13px;">
+                    <li>Vale combustível (R$ 50 - R$ 100)</li>
+                    <li>Kit acessórios (aromatizante, chaveiro, capa)</li>
+                    <li>Cupom para sorteio mensal de prêmio maior</li>
+                </ul>
+            </div>
+
+            <label class="check-container">
+                <input type="checkbox">
+                <div class="checkmark"></div>
+                <div class="check-label">Definir e comunicar regras à equipe</div>
+            </label>
+        </div>
+
+        <div class="task-card border-sales">
+            <div class="task-header">
+                <h3 class="task-title">Roteiro de Prova Social</h3>
+                <span class="owner-badge">Equipe</span>
+            </div>
+            <p class="task-desc">
+                Modelo ideal de vídeo. <a href="https://www.instagram.com/reel/DSWMBc9jC_s/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==" target="_blank" style="color: var(--accent-primary); text-decoration: none; font-weight: bold;">Ver exemplo no Instagram ↗</a>
+            </p>
+            
+            <div style="background-color: #262626; padding: 12px; border-radius: 6px; margin-bottom: 12px; border-left: 3px solid var(--accent-primary);">
+                <p style="margin: 0 0 8px 0; font-size: 13px; font-weight: bold; color: #fff;">3 Perguntas Obrigatórias:</p>
+                <ul style="margin: 0; padding-left: 20px; color: #ccc; font-size: 13px;">
+                    <li>De onde conhece a loja?</li>
+                    <li>Gostou do atendimento?</li>
+                    <li>Recomenda a JC Prime?</li>
+                </ul>
+            </div>
+
+            <label class="check-container">
+                <input type="checkbox">
+                <div class="checkmark"></div>
+                <div class="check-label">Aplicar nas próximas entregas</div>
+            </label>
+        </div>
+
+        <div class="task-card border-sales">
+            <div class="task-header">
+                <h3 class="task-title">Diversificar Formatos</h3>
+                <span class="owner-badge">Equipe</span>
+            </div>
+            <p class="task-desc">
+                Não se limitar a vídeos. Usar prints de WhatsApp, áudios de agradecimento e Avaliações no Google.
+                <br><br>
+                <a href="https://www.instagram.com/reel/DPEqZ7DgG1s/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==" target="_blank" style="color: var(--accent-primary); text-decoration: none; font-weight: bold;">Ver exemplo de formatos ↗</a>
+            </p>
+            <label class="check-container">
+                <input type="checkbox">
+                <div class="checkmark"></div>
+                <div class="check-label">Coletar avaliações no Google</div>
+            </label>
+            <label class="check-container">
+                <input type="checkbox">
+                <div class="checkmark"></div>
+                <div class="check-label">Postar prints/áudios nos stories</div>
+            </label>
+        </div>
+
+        <!-- Seção: Marketing -->
+        <div class="section-title">Marketing & Digital</div>
+
+        <div class="task-card border-marketing">
+            <div class="task-header">
+                <h3 class="task-title">Otimização Instagram</h3>
+                <span class="owner-badge">Mkt / Editor</span>
+            </div>
+            <p class="task-desc">Ajustes para facilitar busca e aumentar confiança nas vendas remotas.</p>
+            <label class="check-container">
+                <input type="checkbox">
+                <div class="checkmark"></div>
+                <div class="check-label">Adicionar Cidade na Bio</div>
+            </label>
+            <label class="check-container">
+                <input type="checkbox">
+                <div class="checkmark"></div>
+                <div class="check-label">Inserir Headlines nos vídeos (Carro/Ano)</div>
+            </label>
+        </div>
+
+    </div>
+
+</body>
+</html>
